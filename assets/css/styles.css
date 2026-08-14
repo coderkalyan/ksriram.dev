@@ -1,9 +1,20 @@
 
+/* The theme caps image width at 100% but never releases the height
+   (main.scss:68-70), so any image carrying intrinsic width/height attributes
+   is stretched vertically once it has to shrink. */
+img {
+    height: auto;
+}
+
 #profile {
     display: flex;
     flex-direction: row;
     justify-content: flex-start;
     align-items: center;
+    gap: 30px;
+    /* match the 36px rhythm between body blocks above and below */
+    margin-top: 16px;
+    margin-bottom: 20px;
 }
 
 #profile img {
@@ -26,7 +37,17 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin-right: 30px;
+    /* never let the flex row squash the photo out of its square */
+    flex: 0 0 auto;
+}
+
+/* $phone breakpoint from the theme: side by side no longer fits */
+@media screen and (max-width: 684px) {
+    #profile {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+    }
 }
 
 /* #profile-picture p { */
@@ -34,37 +55,137 @@
 /*     padding: 4px; */
 /* } */
 
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  padding: 0 4px;
+/* Photo strip: CSS multicolumn keeps every photo at its native aspect ratio
+   and balances the columns, so no photo is ever cropped or stretched. */
+.gallery {
+    column-count: 3;
+    column-gap: 8px;
+    margin-top: 20px;
 }
 
-/* Create four equal columns that sits next to each other */
-.column {
-  flex: 33%;
-  max-width: 33%;
-  padding: 0 4px;
+.gallery img {
+    width: 100%;
+    height: auto;
+    margin-bottom: 8px;
+    border-radius: 4px;
 }
 
-.column img {
-  margin-top: 8px;
-  vertical-align: middle;
-  width: 100%;
+@media screen and (max-width: 684px) {
+    /* one photo per row is ~2000px of scrolling on a phone */
+    .gallery {
+        column-count: 2;
+    }
 }
 
-/* Responsive layout - makes a two column-layout instead of four columns */
-@media screen and (max-width: 800px) {
-  .column {
-    flex: 50%;
-    max-width: 50%;
-  }
+/* --- Touch input ------------------------------------------------------- */
+
+/* The default highlight is a black overlay: invisible on this background. */
+a,
+.menu__trigger,
+button {
+    -webkit-tap-highlight-color: color-mix(in srgb, var(--accent), transparent 75%);
 }
 
-/* Responsive layout - makes the two columns stack on top of each other instead of next to each other */
-@media screen and (max-width: 600px) {
-  .column {
-    flex: 100%;
-    max-width: 100%;
-  }
+@media screen and (max-width: 684px) {
+    /* The collapsed menu is the only navigation on a phone: give the trigger
+       and its rows the 44px minimum touch target. */
+    .menu--mobile .menu__trigger {
+        padding: 8px 12px;
+    }
+
+    /* keep the home link the same height as the trigger beside it */
+    .header__logo .logo {
+        padding: 8px 10px;
+    }
+
+    .menu--mobile .menu__dropdown {
+        min-width: 160px;
+        padding: 6px;
+    }
+
+    .menu--mobile .menu__dropdown > li {
+        margin-bottom: 0 !important;
+    }
+
+    .menu--mobile .menu__dropdown > li > a {
+        padding: 10px 12px;
+    }
+}
+
+/* --- Code blocks on phones --------------------------------------------- */
+
+@media screen and (max-width: 684px) {
+    /* 20px of inner padding inside a 350px column spends 11% of the usable
+       code width on whitespace; --code-margin keeps the theme's
+       negative-margin stacking of adjacent blocks intact. */
+    .code-toolbar {
+        --code-margin: 28px;
+        padding: 12px 10px;
+    }
+
+    /* Prism forces `white-space: pre`, which turns a wide shell transcript
+       into a 2200px sideways scroll behind a 308px window. Restore the
+       theme's intended wrapping (main.scss:160) at a specificity that wins. */
+    pre[class*="language-"],
+    pre[class*="language-"] > code {
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+
+    div.code-toolbar > .toolbar button {
+        padding: 14px 16px !important;
+    }
+
+    /* The read-more affordance on /posts/ is a bare "→" glyph: 9x25px. */
+    a.read-more {
+        min-width: 44px;
+        min-height: 44px;
+        padding: 10px 0;
+        margin: 10px 0;
+        /* .button centers its content; keep the glyph on the text margin */
+        justify-content: flex-start;
+    }
+
+    /* --- Viewport ------------------------------------------------------- */
+
+    /* 100vh is the *large* viewport on mobile: the page is permanently taller
+       than the visible area by the height of the URL bar. */
+    .container {
+        min-height: 100svh;
+    }
+
+    /* long identifiers and bare URLs have nowhere to go on a 350px column */
+    body {
+        overflow-wrap: break-word;
+    }
+}
+
+/* --- Affordances the theme reveals on hover ----------------------------- */
+
+@media (hover: none) {
+    /* `.hanchor` is visibility:hidden until the heading is hovered, so section
+       deep links are unreachable on touch (post.scss:127-136). */
+    .hanchor {
+        visibility: visible;
+    }
+
+    /* Prism's copy button is opacity:0 until hover but stays hit-testable, so
+       a stray tap near a code block silently copies it. Reveal it, and take it
+       out of the absolute overlay so it stops covering the first code line. */
+    div.code-toolbar > .toolbar {
+        opacity: 1;
+        position: static;
+        display: flex;
+        justify-content: flex-end;
+        gap: 6px;
+        margin-top: 8px;
+    }
+
+    div.code-toolbar > .toolbar > .toolbar-item {
+        display: flex;
+    }
+
+    div.code-toolbar > .toolbar button {
+        margin: 0 !important;
+    }
 }

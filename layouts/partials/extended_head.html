@@ -1,0 +1,9 @@
+{{/* Site stylesheet: loaded here (not from a body partial) so overrides apply
+     on every page and do not block rendering halfway down the document. */}}
+{{ $styles := resources.Get "css/styles.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $styles.RelPermalink }}" integrity="{{ $styles.Data.Integrity }}" />
+
+{{/* Paint the mobile browser chrome to match --background
+     (color-mix of the green accent over #1D1E28, see themes/re-terminal/assets/css/variables.scss). */}}
+<meta name="theme-color" content="#1f222a" />
+<meta name="color-scheme" content="dark" />

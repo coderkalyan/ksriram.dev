@@ -1,0 +1,43 @@
+{{- /* Markdown images: serve resized WebP with a srcset, intrinsic dimensions
+       (no layout shift while scrolling a post on a phone) and lazy loading.
+       Falls back to a plain <img> for remote URLs, SVG and anything Hugo
+       cannot process. */ -}}
+{{- $src := .Destination -}}
+{{- $alt := .PlainText -}}
+{{- $title := .Title -}}
+{{- $img := "" -}}
+{{- with .Page.Resources.GetMatch $src -}}
+  {{- $img = . -}}
+{{- else -}}
+  {{- with resources.Get $src -}}
+    {{- $img = . -}}
+  {{- end -}}
+{{- end -}}
+{{- if and $img (eq $img.ResourceType "image") (ne $img.MediaType.SubType "svg") -}}
+  {{- $srcset := slice -}}
+  {{- $fallback := "" -}}
+  {{- /* content column is 784px wide at most, so 1200w covers 1.5x of it */ -}}
+  {{- range (slice 400 800 1200) -}}
+    {{- if le . $img.Width -}}
+      {{- $variant := $img.Resize (printf "%dx webp q82" .) -}}
+      {{- $srcset = $srcset | append (printf "%s %dw" $variant.RelPermalink .) -}}
+      {{- if or (not $fallback) (le . 800) -}}
+        {{- $fallback = $variant -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not $fallback -}}
+    {{- $fallback = $img.Resize (printf "%dx webp q82" $img.Width) -}}
+  {{- end -}}
+  {{- /* A 1532px screenshot squeezed into a 350px phone column is unreadable;
+         make the original one tap away so the browser can pinch-zoom it. */ -}}
+  {{- $zoomable := gt $img.Width 900 -}}
+  {{- if $zoomable }}<a href="{{ $img.RelPermalink }}" class="img-full" aria-label="Open full-size image">{{ end -}}
+  <img src="{{ $fallback.RelPermalink }}"
+    {{- with $srcset }} srcset="{{ delimit . ", " }}" sizes="(max-width: 684px) 100vw, 784px"{{ end }}
+    width="{{ $fallback.Width }}" height="{{ $fallback.Height }}"
+    alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async">
+  {{- if $zoomable }}</a>{{ end -}}
+{{- else -}}
+  <img src="{{ $src | safeURL }}" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async">
+{{- end -}}

@@ -1,10 +1,14 @@
-{{ $styles := resources.Get "css/styles.css" | minify }}
-<link rel="stylesheet" href="{{ $styles.Permalink }}" />
-
 <div id="profile">
-    <div>
-        {{ $image := resources.Get "images/profile.jpg" }}
-        <img src="{{ $image.Permalink }}">
+    <div id="profile-picture">
+        {{ $profile := resources.Get "images/profile.jpg" }}
+        {{ $p1x := $profile.Resize "200x webp q82" }}
+        {{ $p2x := $profile.Resize "400x webp q82" }}
+        {{ $p3x := $profile.Resize "600x webp q82" }}
+        <img src="{{ $p1x.RelPermalink }}"
+            srcset="{{ $p1x.RelPermalink }} 1x, {{ $p2x.RelPermalink }} 2x, {{ $p3x.RelPermalink }} 3x"
+            width="{{ $p1x.Width }}" height="{{ $p1x.Height }}"
+            alt="Kalyan Sriram" decoding="async">
+        <!-- <p>Olympic National Park, WA</p> -->
     </div>
 
     <div>
@@ -55,3 +59,25 @@
     <b>[Summer 2024]</b> <br/>
     I joined the flight software team at SpaceX Starlink as an intern in Redmond, WA. I worked on granular software updates to the satellite constellation to reduce network bandwidth and update times.
 </p>
+
+{{ $gallery := slice
+    "images/seattle/DSC03159.jpg"
+    "images/seattle/DSC03216.jpg"
+    "images/seattle/DSC03167.jpg"
+    "images/seattle/DSC03234.jpg"
+    "images/seattle/DSC03170.jpg" }}
+<div class="gallery">
+    {{ range $gallery }}
+        {{ with resources.Get . }}
+            {{ $w320 := .Resize "320x webp q80" }}
+            {{ $w480 := .Resize "480x webp q80" }}
+            {{ $w640 := .Resize "640x webp q80" }}
+            {{ $w960 := .Resize "960x webp q80" }}
+            <img src="{{ $w480.RelPermalink }}"
+                srcset="{{ $w320.RelPermalink }} 320w, {{ $w480.RelPermalink }} 480w, {{ $w640.RelPermalink }} 640w, {{ $w960.RelPermalink }} 960w"
+                sizes="(max-width: 684px) 46vw, 256px"
+                width="{{ $w480.Width }}" height="{{ $w480.Height }}"
+                alt="Seattle, WA" loading="lazy" decoding="async">
+        {{ end }}
+    {{ end }}
+</div>
