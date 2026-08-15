@@ -1,0 +1,14 @@
+{
+  "name": "ksriram-dev",
+  "private": true,
+  "type": "module",
+  "description": "Build tooling for ksriram.dev: pre-renders code fences with Shiki so no highlighter ships to the browser.",
+  "scripts": {
+    "highlight": "node scripts/shiki.mjs",
+    "build": "node scripts/shiki.mjs && hugo",
+    "dev": "node scripts/shiki.mjs && hugo server"
+  },
+  "devDependencies": {
+    "shiki": "^4.4.3"
+  }
+}

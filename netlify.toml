@@ -1,6 +1,9 @@
 [build]
-command = "hugo"
+# scripts/shiki.mjs pre-renders code fences into data/shiki.json, then hugo
+# bakes that markup into the pages; nothing highlights in the browser.
+command = "npm run build"
 publish = "public"
 
 [build.environment]
 HUGO_VERSION = "0.143"
+NODE_VERSION = "22"

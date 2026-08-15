@@ -112,30 +112,69 @@ button {
     }
 }
 
-/* --- Code blocks on phones --------------------------------------------- */
+/* --- Code blocks -------------------------------------------------------- */
+
+/* Highlighting is baked in at build time by scripts/shiki.mjs, so the box, the
+   language label and the copy button are the only styling left to do. */
+.code-block {
+    margin: 40px 0;
+    padding: 20px;
+    border: 1px solid var(--border-color);
+}
+
+/* the theme's own `pre` chrome would double up inside the box */
+.code-block pre {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.code-block__bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 12px;
+    font-size: 0.8rem;
+}
+
+.code-block__lang {
+    color: color-mix(in srgb, var(--color), transparent 60%);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.code-block__copy {
+    padding: 4px 10px;
+    font: inherit;
+    font-size: 0.8rem;
+    color: var(--accent);
+    background: none;
+    border: 1px solid color-mix(in srgb, var(--accent), transparent 60%);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.code-block__copy:hover,
+.code-block__copy:focus-visible {
+    background: color-mix(in srgb, var(--accent), transparent 85%);
+    border-color: var(--accent);
+}
 
 @media screen and (max-width: 684px) {
     /* 20px of inner padding inside a 350px column spends 11% of the usable
-       code width on whitespace; --code-margin keeps the theme's
-       negative-margin stacking of adjacent blocks intact. */
-    .code-toolbar {
-        --code-margin: 28px;
+       code width on whitespace. */
+    .code-block {
+        margin: 28px 0;
         padding: 12px 10px;
     }
 
-    /* Prism forces `white-space: pre`, which turns a wide shell transcript
-       into a 2200px sideways scroll behind a 308px window. Restore the
-       theme's intended wrapping (main.scss:160) at a specificity that wins. */
-    pre[class*="language-"],
-    pre[class*="language-"] > code {
-        white-space: pre-wrap;
-        word-break: break-word;
+    /* 44px touch target */
+    .code-block__copy {
+        padding: 12px 16px;
     }
 
-    div.code-toolbar > .toolbar button {
-        padding: 14px 16px !important;
-    }
-
+    /* --- Elsewhere on a phone ------------------------------------------- */
     /* The read-more affordance on /posts/ is a bare "→" glyph: 9x25px. */
     a.read-more {
         min-width: 44px;
@@ -167,25 +206,5 @@ button {
        deep links are unreachable on touch (post.scss:127-136). */
     .hanchor {
         visibility: visible;
-    }
-
-    /* Prism's copy button is opacity:0 until hover but stays hit-testable, so
-       a stray tap near a code block silently copies it. Reveal it, and take it
-       out of the absolute overlay so it stops covering the first code line. */
-    div.code-toolbar > .toolbar {
-        opacity: 1;
-        position: static;
-        display: flex;
-        justify-content: flex-end;
-        gap: 6px;
-        margin-top: 8px;
-    }
-
-    div.code-toolbar > .toolbar > .toolbar-item {
-        display: flex;
-    }
-
-    div.code-toolbar > .toolbar button {
-        margin: 0 !important;
     }
 }

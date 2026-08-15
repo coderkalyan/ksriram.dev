@@ -15,8 +15,6 @@ $centerTheme: {{ if $.Site.Params.CenterTheme }}center{{ else }}flex-start{{ end
 @import "footer";
 @import "banner";
 
-@import "prism";
-@import "syntax";
 @import "code";
 @import "terms";
 @import "gist";

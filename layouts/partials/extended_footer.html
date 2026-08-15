@@ -1,0 +1,4 @@
+{{/* Code blocks arrive fully highlighted; the copy button is the only script
+     they need. Deferred so it never blocks the first paint. */}}
+{{ $copy := resources.Get "js/copy-code.js" | js.Build (dict "minify" true "target" "es2018") | fingerprint }}
+<script src="{{ $copy.RelPermalink }}" integrity="{{ $copy.Data.Integrity }}" defer></script>

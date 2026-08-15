@@ -1,0 +1,19 @@
+{{- /* Fenced code blocks. The markup Shiki produced at build time lives in
+       data/shiki.json (see scripts/shiki.mjs), keyed by sha256("<lang>\n<code>");
+       the key built here MUST stay identical to the one built there. A missing
+       entry degrades to a plain <pre>, which is what a fence edited without a
+       re-run of `npm run highlight` looks like. */ -}}
+{{- $lang := lower (.Type | default "text") -}}
+{{- $code := trim .Inner "\n" -}}
+{{- $shiki := index (site.Data.shiki | default dict) (sha256 (printf "%s\n%s" $lang $code)) -}}
+<div class="code-block" data-highlighter="{{ if $shiki }}shiki{{ else }}none{{ end }}">
+  {{- with $shiki -}}
+    {{ . | safeHTML }}
+  {{- else -}}
+    <pre class="shiki"><code>{{ $code }}</code></pre>
+  {{- end }}
+  <div class="code-block__bar">
+    {{- with .Type }}<span class="code-block__lang">{{ . }}</span>{{ end }}
+    <button class="code-block__copy" type="button" data-copy="Copy" data-copied="Copied!">Copy</button>
+  </div>
+</div>
